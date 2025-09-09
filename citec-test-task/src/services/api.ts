@@ -1,12 +1,5 @@
 const BASE_URL = "https://localhost:7487/api";
 
-export const GetUpdateDataFile = async () => {
-  return await fetch(_url, {
-    method: 'GET',
-  })
-    .then(res => res.json())
-    .catch(e => console.log(e));
-}
 import type { IFile } from "../types/File.ts";
 
 export const GetUpdateDataFile = async (): Promise<IFile | undefined> => {
@@ -20,5 +13,27 @@ export const GetUpdateDataFile = async (): Promise<IFile | undefined> => {
     return await response.json();
   } catch (e) {
     console.error("Ошибка при получении информации о файле:", e);
+  }
+};
+
+export const ProcessArchiveByUrl = async (url: string) => {
+  try {
+    const fullUrl = `${BASE_URL}/Directory/unzip_file`;
+
+    const response = await fetch(fullUrl, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(url)
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`HTTP error! Status: ${response.status}. Body: ${errorText}`);
+    }
+    return await response.json();
+  } catch (e) {
+    console.error("Ошибка при обработке архива:", e);
   }
 };
